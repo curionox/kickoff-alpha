@@ -40,6 +40,18 @@ The wallet flow uses the injected EIP-1193 provider exposed by OKX Wallet or any
 
 The MVP contract uses native OKB for demo stakes to avoid ERC-20 setup during judging. For production, replace the payable staking path with USDT/USDC transfers and connect a trusted sports-data oracle.
 
+## Deploy To X Layer
+
+Create a local `.env` file from `.env.example`, then add a funded deployer private key. Do not commit `.env`.
+
+```bash
+cp .env.example .env
+npm run compile
+npm run deploy:xlayer
+```
+
+The deployment script creates a `KickoffAlphaFactory` on X Layer and seeds three demo World Cup markets.
+
 ## Judge Demo Script
 
 1. Connect OKX Wallet or click Demo.
