@@ -31,6 +31,24 @@ The app includes X Layer network metadata in `src/lib/xlayer.ts`:
 
 The wallet flow uses the injected EIP-1193 provider exposed by OKX Wallet or any compatible wallet. The top navigation links to OKX OnchainOS and X Layer references for hackathon reviewers.
 
+## Live X Layer Deployment
+
+Factory:
+
+```text
+0x6343E35458F8402a03A15e9312487C946572d78d
+```
+
+Markets:
+
+```text
+Argentina scores before 30': 0x14F8f56225Ec63506d1D087ce3a2030F0Ddcc440
+At least one first-half goal: 0xB65c26D3AD4706388D525Ae54f0A2CdfF170C357
+France scores the next goal: 0x6B0343d356ad8CF42BD93d3C2Ec384BA82c99DA8
+```
+
+These addresses are also committed in `src/lib/deployment.ts`, so a fresh clone runs against the deployed X Layer contracts by default.
+
 ## Contract
 
 `contracts/KickoffAlphaMarket.sol` contains:

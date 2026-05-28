@@ -28,8 +28,9 @@ import {
   hasOnChainMarket,
   resolveOnChainMarket,
 } from './lib/contracts'
+import { DEPLOYMENT } from './lib/deployment'
 
-const FACTORY_ADDRESS = import.meta.env.VITE_KICKOFF_FACTORY_ADDRESS ?? 'Deploy pending'
+const FACTORY_ADDRESS = import.meta.env.VITE_KICKOFF_FACTORY_ADDRESS ?? DEPLOYMENT.factoryAddress
 
 function formatUsd(value: number) {
   return new Intl.NumberFormat('en-US', {

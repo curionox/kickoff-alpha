@@ -1,4 +1,5 @@
 import type { MatchRoom } from '../lib/types'
+import { DEPLOYMENT } from '../lib/deployment'
 
 export const matchRooms: MatchRoom[] = [
   {
@@ -31,7 +32,7 @@ export const matchRooms: MatchRoom[] = [
         id: 'arg-goal-30',
         title: "Argentina scores before 30'",
         description: 'Settles YES if Argentina scores a goal from kickoff through minute 29:59.',
-        contractAddress: import.meta.env.VITE_MARKET_ARG_GOAL_30,
+        contractAddress: import.meta.env.VITE_MARKET_ARG_GOAL_30 ?? DEPLOYMENT.markets.argGoal30,
         yesPrice: 0.42,
         noPrice: 0.58,
         liquidity: 18420,
@@ -43,7 +44,8 @@ export const matchRooms: MatchRoom[] = [
         id: 'first-half-goal',
         title: 'At least one first-half goal',
         description: 'Settles YES if either team scores before halftime.',
-        contractAddress: import.meta.env.VITE_MARKET_FIRST_HALF_GOAL,
+        contractAddress:
+          import.meta.env.VITE_MARKET_FIRST_HALF_GOAL ?? DEPLOYMENT.markets.firstHalfGoal,
         yesPrice: 0.61,
         noPrice: 0.39,
         liquidity: 27100,
@@ -55,7 +57,8 @@ export const matchRooms: MatchRoom[] = [
         id: 'france-next-goal',
         title: 'France scores the next goal',
         description: 'Settles YES if France records the next goal in the match.',
-        contractAddress: import.meta.env.VITE_MARKET_FRANCE_NEXT_GOAL,
+        contractAddress:
+          import.meta.env.VITE_MARKET_FRANCE_NEXT_GOAL ?? DEPLOYMENT.markets.franceNextGoal,
         yesPrice: 0.48,
         noPrice: 0.52,
         liquidity: 15300,
