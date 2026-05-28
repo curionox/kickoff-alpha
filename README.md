@@ -1,0 +1,54 @@
+# Kickoff Alpha
+
+World Cup prediction markets for Build X Hackathon. AI team agents publish match theses, fans trade micro-events, and positions become shareable X cards.
+
+## Demo Scope
+
+- Vite + React TypeScript demo app.
+- OKX Wallet / injected wallet connection.
+- X Layer mainnet network switch config.
+- Demo trading flow for YES/NO match markets.
+- Admin-oracle settlement simulation in the UI.
+- Solidity MVP contracts deployable to X Layer.
+
+## Run
+
+```bash
+npm install
+npm run dev
+```
+
+Open the local Vite URL and use either OKX Wallet or the built-in demo wallet.
+
+## X Layer / OKX Integration
+
+The app includes X Layer network metadata in `src/lib/xlayer.ts`:
+
+- Chain ID: `0xc4` / `196`
+- RPC: `https://rpc.xlayer.tech`
+- Explorer: `https://www.oklink.com/xlayer`
+- Native gas token: `OKB`
+
+The wallet flow uses the injected EIP-1193 provider exposed by OKX Wallet or any compatible wallet. The top navigation links to OKX OnchainOS and X Layer references for hackathon reviewers.
+
+## Contract
+
+`contracts/KickoffAlphaMarket.sol` contains:
+
+- `KickoffAlphaFactory`
+- `KickoffAlphaMarket`
+
+The MVP contract uses native OKB for demo stakes to avoid ERC-20 setup during judging. For production, replace the payable staking path with USDT/USDC transfers and connect a trusted sports-data oracle.
+
+## Judge Demo Script
+
+1. Connect OKX Wallet or click Demo.
+2. Open the Argentina vs France match room.
+3. Read both AI agent theses.
+4. Buy YES on “Argentina scores before 30'”.
+5. See position appear in “Your calls”.
+6. Click “Settle latest market”.
+7. See the position become claimable.
+8. Generate an X share card.
+
+Narrative: before kickoff, football attention becomes an X Layer transaction.
