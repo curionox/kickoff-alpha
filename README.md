@@ -7,8 +7,8 @@ World Cup prediction markets for Build X Hackathon. AI team agents publish match
 - Vite + React TypeScript demo app.
 - OKX Wallet / injected wallet connection.
 - X Layer mainnet network switch config.
-- Demo trading flow for YES/NO match markets.
-- Admin-oracle settlement simulation in the UI.
+- On-chain trading flow for YES/NO match markets.
+- Oracle settlement and payout claim flow for deployed markets.
 - Solidity MVP contracts deployable to X Layer.
 
 ## Run
@@ -38,7 +38,7 @@ The wallet flow uses the injected EIP-1193 provider exposed by OKX Wallet or any
 - `KickoffAlphaFactory`
 - `KickoffAlphaMarket`
 
-The MVP contract uses native OKB for demo stakes to avoid ERC-20 setup during judging. For production, replace the payable staking path with USDT/USDC transfers and connect a trusted sports-data oracle.
+The MVP contract uses native OKB for hackathon stakes to avoid ERC-20 setup during judging. For production, replace the payable staking path with USDT/USDC transfers and connect a trusted sports-data oracle.
 
 ## Deploy To X Layer
 
@@ -51,16 +51,17 @@ npm run deploy:xlayer
 ```
 
 The deployment script creates a `KickoffAlphaFactory` on X Layer and seeds three demo World Cup markets.
+It also writes `.env.deployed` with `VITE_*` contract addresses. Copy those values into your local `.env`, restart Vite, and the app will place real X Layer bets through OKX Wallet.
 
 ## Judge Demo Script
 
 1. Connect OKX Wallet or click Demo.
 2. Open the Argentina vs France match room.
 3. Read both AI agent theses.
-4. Buy YES on “Argentina scores before 30'”.
+4. Buy YES on “Argentina scores before 30'” with OKX Wallet.
 5. See position appear in “Your calls”.
-6. Click “Settle latest market”.
-7. See the position become claimable.
+6. Click “Settle latest market” from the oracle/deployer wallet.
+7. See the position become claimable and claim payout.
 8. Generate an X share card.
 
 Narrative: before kickoff, football attention becomes an X Layer transaction.

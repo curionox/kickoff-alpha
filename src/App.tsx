@@ -21,8 +21,15 @@ import './App.css'
 import { matchRooms } from './data/matches'
 import type { Market, Position, PositionSide, WalletState } from './lib/types'
 import { connectWallet, shortAddress, switchToXLayer, XLAYER_MAINNET } from './lib/xlayer'
+import {
+  buyOnChainShares,
+  claimOnChainMarket,
+  DEFAULT_STAKE_OKB,
+  hasOnChainMarket,
+  resolveOnChainMarket,
+} from './lib/contracts'
 
-const DEMO_FACTORY_ADDRESS = '0xKick0ffAlphaFactoryDeploysOnXLayer'
+const FACTORY_ADDRESS = import.meta.env.VITE_KICKOFF_FACTORY_ADDRESS ?? 'Deploy pending'
 
 function formatUsd(value: number) {
   return new Intl.NumberFormat('en-US', {
@@ -100,46 +107,100 @@ function App() {
     )
   }
 
-  function buyShares(market: Market, side: PositionSide) {
-    const price = side === 'YES' ? market.yesPrice : market.noPrice
-    const amount = side === 'YES' ? 25 : 20
-    const shares = Number((amount / price).toFixed(2))
-    const txHash = `0x${crypto.randomUUID().replaceAll('-', '')}${Math.floor(
-      Math.random() * 1_000_000,
-    )
-      .toString(16)
-      .padStart(6, '0')}`
+  async function buyShares(market: Market, side: PositionSide) {
+    if (!wallet) {
+      setToast('Connect OKX Wallet before placing an on-chain bet.')
+      return
+    }
 
-    setPositions((current) => [
-      {
-        id: crypto.randomUUID(),
-        matchId: selectedRoom.id,
-        marketId: market.id,
-        marketTitle: market.title,
-        side,
-        amount,
-        shares,
-        txHash,
-        settled: false,
-      },
-      ...current,
-    ])
-    setToast(
-      `Bought ${shares} ${side} shares on X Layer demo market "${market.title}" for ${amount} USDT.`,
-    )
+    if (wallet.connectedWith === 'Demo Wallet') {
+      setToast('Demo wallet cannot sign real X Layer transactions. Connect OKX Wallet.')
+      return
+    }
+
+    if (!hasOnChainMarket(market)) {
+      setToast(`Market "${market.title}" has no deployed contract address yet.`)
+      return
+    }
+
+    const price = side === 'YES' ? market.yesPrice : market.noPrice
+    const amount = Number(DEFAULT_STAKE_OKB)
+    const shares = Number((amount / price).toFixed(2))
+
+    try {
+      setToast(`Signing ${side} bet on X Layer...`)
+      const tx = await buyOnChainShares(market, side)
+
+      setPositions((current) => [
+        {
+          id: crypto.randomUUID(),
+          matchId: selectedRoom.id,
+          marketId: market.id,
+          marketTitle: market.title,
+          side,
+          amount,
+          shares,
+          txHash: tx.hash,
+          settled: false,
+        },
+        ...current,
+      ])
+      setToast(`On-chain bet confirmed in block ${tx.blockNumber}: ${tx.hash}`)
+    } catch (error) {
+      setToast(`Bet failed: ${(error as Error).message}`)
+    }
   }
 
-  function settleLatest() {
+  async function settleLatest() {
+    const firstOpen = positions.find((position) => !position.settled)
+    if (!firstOpen) {
+      setToast('No open position to settle.')
+      return
+    }
+
+    const market = selectedRoom.markets.find((item) => item.id === firstOpen.marketId)
+    if (!market) {
+      setToast('Could not find the market for the latest position.')
+      return
+    }
+
+    try {
+      setToast('Sending oracle settlement transaction on X Layer...')
+      const txHash = await resolveOnChainMarket(market, firstOpen.side === 'YES')
+      setToast(`Market settled on X Layer: ${txHash}`)
+    } catch (error) {
+      setToast(`Settlement failed: ${(error as Error).message}`)
+      return
+    }
+
     setPositions((current) => {
-      const firstOpen = current.find((position) => !position.settled)
-      if (!firstOpen) return current
       return current.map((position) =>
         position.id === firstOpen.id
           ? { ...position, settled: true, won: position.side === 'YES' }
           : position,
       )
     })
-    setToast('Oracle admin settled the latest open market. Winning YES shares can claim.')
+  }
+
+  async function claimPosition(position: Position) {
+    const market = selectedRoom.markets.find((item) => item.id === position.marketId)
+    if (!market) {
+      setToast('Could not find market for this claim.')
+      return
+    }
+
+    try {
+      setToast('Claiming payout on X Layer...')
+      const txHash = await claimOnChainMarket(market)
+      setPositions((current) =>
+        current.map((item) =>
+          item.id === position.id ? { ...item, claimTxHash: txHash } : item,
+        ),
+      )
+      setToast(`Claim confirmed on X Layer: ${txHash}`)
+    } catch (error) {
+      setToast(`Claim failed: ${(error as Error).message}`)
+    }
   }
 
   function shareToX() {
@@ -408,12 +469,12 @@ function App() {
               <li>
                 <ShieldCheck size={18} />
                 <span>Factory</span>
-                <strong>{DEMO_FACTORY_ADDRESS}</strong>
+                <strong>{FACTORY_ADDRESS}</strong>
               </li>
               <li>
                 <Coins size={18} />
                 <span>Currency</span>
-                <strong>USDT / OKB gas</strong>
+                <strong>{DEFAULT_STAKE_OKB} OKB stake</strong>
               </li>
               <li>
                 <Sparkles size={18} />
@@ -444,9 +505,21 @@ function App() {
                       <strong>{position.side}</strong>
                       <span>{position.marketTitle}</span>
                     </div>
-                    <em className={position.won ? 'won' : ''}>
-                      {position.settled ? (position.won ? 'claimable' : 'settled') : 'open'}
-                    </em>
+                    {position.won && !position.claimTxHash ? (
+                      <button className="claim-btn" type="button" onClick={() => claimPosition(position)}>
+                        claim
+                      </button>
+                    ) : (
+                      <em className={position.won ? 'won' : ''}>
+                        {position.claimTxHash
+                          ? 'claimed'
+                          : position.settled
+                            ? position.won
+                              ? 'claimable'
+                              : 'settled'
+                            : 'open'}
+                      </em>
+                    )}
                   </div>
                 ))}
               </div>

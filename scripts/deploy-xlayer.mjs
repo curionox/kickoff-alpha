@@ -65,6 +65,8 @@ const questions = [
   'France scores the next goal',
 ]
 
+const deployedMarkets = []
+
 for (const question of questions) {
   const tx = await contract.createMarket(question, closeTime)
   const receipt = await tx.wait()
@@ -80,4 +82,18 @@ for (const question of questions) {
 
   console.log(`Market created: ${question}`)
   console.log(`  address: ${event?.args.market}`)
+  deployedMarkets.push({
+    question,
+    address: event?.args.market,
+  })
 }
+
+const envLines = [
+  `VITE_KICKOFF_FACTORY_ADDRESS=${factoryAddress}`,
+  `VITE_MARKET_ARG_GOAL_30=${deployedMarkets[0]?.address ?? ''}`,
+  `VITE_MARKET_FIRST_HALF_GOAL=${deployedMarkets[1]?.address ?? ''}`,
+  `VITE_MARKET_FRANCE_NEXT_GOAL=${deployedMarkets[2]?.address ?? ''}`,
+]
+
+fs.writeFileSync(path.resolve('.env.deployed'), `${envLines.join('\n')}\n`)
+console.log('Wrote frontend deployment config to .env.deployed')

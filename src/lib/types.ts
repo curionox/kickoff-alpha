@@ -11,6 +11,7 @@ export type Market = {
   id: string
   title: string
   description: string
+  contractAddress?: string
   yesPrice: number
   noPrice: number
   liquidity: number
@@ -44,6 +45,7 @@ export type Position = {
   txHash: string
   settled: boolean
   won?: boolean
+  claimTxHash?: string
 }
 
 export type WalletState = {
